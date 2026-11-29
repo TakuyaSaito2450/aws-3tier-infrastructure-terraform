@@ -14,9 +14,9 @@ AWSの3層Web基盤（ALB / EC2 Auto Scaling / RDS）をTerraformで**自分で�
 
 ## 進捗
 - [x] テンプレートを退避し、自作に切り替え
-- [ ] VPC・サブネット・NAT・ルートテーブル
-- [ ] セキュリティグループ
-- [ ] ALB
+- [x] VPC・サブネット・NAT・ルートテーブル
+- [x] セキュリティグループ
+- [x] ALB（コード作成・validate済、未apply）
 - [ ] Auto Scaling
 - [ ] RDS
 - [ ] 監視
