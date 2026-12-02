@@ -240,12 +240,41 @@ resource "aws_lb" "main" {
   }
 }
 
-resource "aws-lb-listener" "http" {
-  load_balancer_arn = awslb.main.arn
+resource "aws_lb_listener" "http" {
+  load_balancer_arn = aws_lb.main.arn
   port              = 80
-  protocol = "HTTP"
+  protocol          = "HTTP"
   default_action {
-    type = "forward"
+    type             = "forward"
     target_group_arn = aws_lb_target_group.http.arn
+  }
+}
+
+# ------------------------------------------------------------
+# Applications Security_Group
+# ------------------------------------------------------------
+resource "aws_security_group" "App" {
+  name        = "security-group-App"
+  description = "Allow HTTP"
+  vpc_id      = aws_vpc.main.id
+
+  ingress {
+    description = "HTTP from the internet"
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    description = "HTTP to the app instances"
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["10.0.3.0/24", "10.0.4.0/24"]
+  }
+
+  tags = {
+    Name = "security-group-alb"
   }
 }
