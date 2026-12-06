@@ -253,28 +253,36 @@ resource "aws_lb_listener" "http" {
 # ------------------------------------------------------------
 # Applications Security_Group
 # ------------------------------------------------------------
-resource "aws_security_group" "App" {
-  name        = "security-group-App"
-  description = "Allow HTTP"
+resource "aws_security_group" "app" {
+  name        = "security-group-app"
+  description = "Security group for application instances"
   vpc_id      = aws_vpc.main.id
 
   ingress {
-    description = "HTTP from the internet"
+    description = "Receiving HTTP from ALB"
     from_port   = 80
     to_port     = 80
+    protocol    = "tcp"
+    security_groups = [aws_security_group.alb.id]
+  }
+
+  egress {
+    description = "EC2 communicates with the database."
+    from_port   = 3306
+    to_port     = 3306
+    protocol    = "tcp"
+    cidr_blocks = ["10.0.5.0/24", "10.0.6.0/24"]
+  }
+
+    egress {
+    description = "HTTPS to the outside via NAT"
+    from_port   = 443
+    to_port     = 443
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
 
-  egress {
-    description = "HTTP to the app instances"
-    from_port   = 80
-    to_port     = 80
-    protocol    = "tcp"
-    cidr_blocks = ["10.0.3.0/24", "10.0.4.0/24"]
-  }
-
   tags = {
-    Name = "security-group-alb"
+    Name = "security-group-app"
   }
 }
