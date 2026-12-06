@@ -259,10 +259,10 @@ resource "aws_security_group" "app" {
   vpc_id      = aws_vpc.main.id
 
   ingress {
-    description = "Receiving HTTP from ALB"
-    from_port   = 80
-    to_port     = 80
-    protocol    = "tcp"
+    description     = "Receiving HTTP from ALB"
+    from_port       = 80
+    to_port         = 80
+    protocol        = "tcp"
     security_groups = [aws_security_group.alb.id]
   }
 
@@ -274,7 +274,7 @@ resource "aws_security_group" "app" {
     cidr_blocks = ["10.0.5.0/24", "10.0.6.0/24"]
   }
 
-    egress {
+  egress {
     description = "HTTPS to the outside via NAT"
     from_port   = 443
     to_port     = 443
@@ -284,5 +284,23 @@ resource "aws_security_group" "app" {
 
   tags = {
     Name = "security-group-app"
+  }
+}
+
+resource "aws_security_group" "db" {
+  name        = "security-group-db"
+  description = "Security group for db"
+  vpc_id      = aws_vpc.main.id
+
+  ingress {
+    description = "MySQL from app subnets"
+    from_port   = 3306
+    to_port     = 3306
+    protocol    = "tcp"
+    cidr_blocks = ["10.0.3.0/24", "10.0.4.0/24"]
+  }
+
+  tags = {
+    Name = "security-group-db"
   }
 }
