@@ -304,3 +304,16 @@ resource "aws_security_group" "db" {
     Name = "security-group-db"
   }
 }
+
+# ------------------------------------------------------------
+# AMI
+# ------------------------------------------------------------
+data "aws_ami" "amazon_linux" {
+  most_recent = true
+  owners      = ["amazon"]
+
+  filter {
+    name   = "name"
+    values = ["ami-00be561c77abfcb70"]
+  }
+}
