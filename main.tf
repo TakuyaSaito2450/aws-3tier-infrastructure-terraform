@@ -314,6 +314,6 @@ data "aws_ami" "amazon_linux" {
 
   filter {
     name   = "name"
-    values = ["ami-00be561c77abfcb70"]
+    values = ["al2023-ami-2023.*-x86_64"]
   }
 }
