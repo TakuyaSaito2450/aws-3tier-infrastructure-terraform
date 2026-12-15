@@ -317,3 +317,35 @@ data "aws_ami" "amazon_linux" {
     values = ["al2023-ami-2023.*-x86_64"]
   }
 }
+
+# ------------------------------------------------------------
+# Launch Template
+# ------------------------------------------------------------
+data "aws_ssm_parameter" "al2023_ami" {
+  name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
+}
+resource "aws_launch_template" "example" {
+  name_prefix   = "app-lt"
+  image_id      = data.aws_ssm_parameter.al2023_ami
+  instance_type = "t3.micro"
+
+  update_default_version = true
+
+  vpc_security_group_ids = [aws_security_group.app.id]
+
+  block_device_mappings {
+    device_name = "/dev/xvda"
+    ebs {
+      volume_size = 20
+      volume_type = "gp3"
+      encrypted   = true
+    }
+  }
+
+  tag_specifications {
+    resource_type = "instance"
+    tags = {
+      Name = "app-instance"
+    }
+  }
+}
