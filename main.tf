@@ -306,26 +306,13 @@ resource "aws_security_group" "db" {
 }
 
 # ------------------------------------------------------------
-# AMI
-# ------------------------------------------------------------
-data "aws_ami" "amazon_linux" {
-  most_recent = true
-  owners      = ["amazon"]
-
-  filter {
-    name   = "name"
-    values = ["al2023-ami-2023.*-x86_64"]
-  }
-}
-
-# ------------------------------------------------------------
 # Launch Template
 # ------------------------------------------------------------
 data "aws_ssm_parameter" "al2023_ami" {
-  name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
+  name = "resolve:ssm:/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
 }
-resource "aws_launch_template" "example" {
-  name_prefix   = "app-lt"
+resource "aws_launch_template" "app-lt" {
+  name          = "app-lt"
   image_id      = data.aws_ssm_parameter.al2023_ami
   instance_type = "t3.micro"
 
@@ -333,19 +320,43 @@ resource "aws_launch_template" "example" {
 
   vpc_security_group_ids = [aws_security_group.app.id]
 
-  block_device_mappings {
-    device_name = "/dev/xvda"
-    ebs {
-      volume_size = 20
-      volume_type = "gp3"
-      encrypted   = true
-    }
-  }
-
   tag_specifications {
     resource_type = "instance"
     tags = {
       Name = "app-instance"
     }
+  }
+}
+
+# ------------------------------------------------------------
+# AMI
+# ------------------------------------------------------------
+data "aws_ami" "al2023" {
+  most_recent = true
+  owners      = ["amazon"]
+
+  filter {
+    name   = "name"
+    values = ["al2023-ami-2023.*-x86_64"]
+  }
+
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
+  }
+}
+
+resource "aws_instance" "web" {
+  ami                    = data.aws_ami.al2023.id
+  instance_type          = "t3.micro"
+  subnet_id              = aws_subnet.private_app1.id
+  vpc_security_group_ids = [aws_security_group.app.id]
+
+  tags = {
+    Name = "web-server"
+  }
+
+  lifecycle {
+    ignore_changes = [ami]
   }
 }
