@@ -313,7 +313,7 @@ data "aws_ssm_parameter" "al2023_ami" {
 }
 resource "aws_launch_template" "app-lt" {
   name          = "app-lt"
-  image_id      = data.aws_ssm_parameter.al2023_ami
+  image_id      = data.aws_ssm_parameter.al2023_ami.value
   instance_type = "t3.micro"
 
   update_default_version = true
